@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     const name = form.name.value.trim();
@@ -44,7 +44,24 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    showMessage('Cadastro realizado com sucesso!', 'success');
-    form.reset();
+    // Enviar dados ao backend
+    try {
+      const resp = await fetch('http://localhost:3000/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        showMessage(data.message || 'Erro ao cadastrar.', 'error');
+        return;
+      }
+
+      showMessage('Cadastro realizado com sucesso!', 'success');
+      form.reset();
+    } catch (e) {
+      showMessage('Não foi possível conectar ao servidor. Inicie o backend.', 'error');
+    }
   });
 });
